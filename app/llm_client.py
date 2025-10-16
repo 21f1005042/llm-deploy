@@ -142,12 +142,11 @@ Return valid JSON only:"""
         """Parse generated text into code files"""
         try:
             # Clean the response - remove any markdown code blocks
-            logger.info(generated_text)
             cleaned_text = generated_text.strip()
-            if '```json' in cleaned_text:
-                cleaned_text = cleaned_text.split('```json')[1].split('```')[0].strip()
-            elif '```' in cleaned_text:
-                cleaned_text = cleaned_text.split('```')[1].split('```')[0].strip()
+            # if '```json' in cleaned_text:
+            #     cleaned_text = cleaned_text.split('```json')[1].split('```')[0].strip()
+            # elif '```' in cleaned_text:
+            #     cleaned_text = cleaned_text.split('```')[1].split('```')[0].strip()
             
             # Parse JSON
             code_files = json.loads(cleaned_text)
