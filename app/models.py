@@ -16,17 +16,6 @@ class BuildRequest(BaseModel):
     evaluation_url: str
     attachments: List[Attachment] = []
 
-class RevisionRequest(BaseModel):
-    email: str
-    secret: str
-    task: str
-    round: int = Field(ge=2, le=2)
-    nonce: str
-    brief: str
-    checks: List[str]
-    evaluation_url: str
-    attachments: List[Attachment] = []
-
 class EvaluationResponse(BaseModel):
     email: str
     task: str

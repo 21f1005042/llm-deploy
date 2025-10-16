@@ -66,87 +66,85 @@ async def health_check():
 
 @app.post("/api/deploy")
 async def deploy_app(request: BuildRequest, background_tasks: BackgroundTasks):
-    """Handle initial app deployment request - IMMEDIATE 200 RESPONSE"""
-    try:
-        logger.info(f"📥 Received deployment request for task: {request.task}")
-        
-        # Verify secret
-        if not verify_secret(request.email, request.secret):
-            logger.warning(f"❌ Invalid secret for email: {request.email}")
-            raise HTTPException(status_code=401, detail="Invalid secret")
-        
-        # Generate task ID
-        task_id = f"{request.task}-{request.round}"
-        
-        # Immediately store task as processing
-        task_store[task_id] = {
-            "request": request.dict(),
-            "status": "processing",
-            "created_at": time.time(),
-            "last_updated": time.time()
-        }
-        
-        logger.info(f"🔧 Starting background processing for: {task_id}")
-        
-        # Process in background - this runs after the response is sent
-        background_tasks.add_task(process_build_request, request, task_id)
-        
-        # IMMEDIATE 200 RESPONSE - don't wait for background processing
-        return JSONResponse(
-            status_code=200,
-            content={
-                "status": "accepted", 
-                "task_id": task_id,
-                "message": "Deployment request accepted and processing in background"
-            }
-        )
-        
-    except Exception as e:
-        logger.error(f"🚨 Deployment error: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+    if request.round == 1:
+        try:
+            logger.info(f"📥 Received deployment request for task: {request.task}")
 
-@app.post("/api/revise")
-async def revise_app(request: RevisionRequest, background_tasks: BackgroundTasks):
-    """Handle app revision request - IMMEDIATE 200 RESPONSE"""
-    try:
-        # Verify secret
-        if not verify_secret(request.email, request.secret):
-            raise HTTPException(status_code=401, detail="Invalid secret")
-        
-        # Check if round 1 exists
-        round1_task_id = f"{request.task}-1"
-        if round1_task_id not in task_store:
-            raise HTTPException(status_code=404, detail="Original task not found")
-        
-        # Generate task ID
-        task_id = f"{request.task}-{request.round}"
-        
-        # Immediately store task as processing
-        task_store[task_id] = {
-            "request": request.dict(),
-            "status": "processing",
-            "created_at": time.time(),
-            "last_updated": time.time()
-        }
-        
-        logger.info(f"🔧 Starting background processing for revision: {task_id}")
-        
-        # Process in background
-        background_tasks.add_task(process_revision_request, request, task_id)
-        
-        # IMMEDIATE 200 RESPONSE
-        return JSONResponse(
-            status_code=200,
-            content={
-                "status": "accepted", 
-                "task_id": task_id,
-                "message": "Revision request accepted and processing in background"
+            # Verify secret
+            if not verify_secret(request.email, request.secret):
+                logger.warning(f"❌ Invalid secret for email: {request.email}")
+                raise HTTPException(status_code=401, detail="Invalid secret")
+
+            # Generate task ID
+            task_id = f"{request.task}-{request.round}"
+
+            # Immediately store task as processing
+            task_store[task_id] = {
+                "request": request.dict(),
+                "status": "processing",
+                "created_at": time.time(),
+                "last_updated": time.time()
             }
-        )
-        
-    except Exception as e:
-        logger.error(f"Revision error: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+
+            logger.info(f"🔧 Starting background processing for: {task_id}")
+
+            # Process in background - this runs after the response is sent
+            background_tasks.add_task(process_build_request, request, task_id)
+
+            # IMMEDIATE 200 RESPONSE - don't wait for background processing
+            return JSONResponse(
+                status_code=200,
+                content={
+                    "status": "accepted", 
+                    "task_id": task_id,
+                    "message": "Deployment request accepted and processing in background"
+                }
+            )
+
+        except Exception as e:
+            logger.error(f"🚨 Deployment error: {str(e)}")
+            raise HTTPException(status_code=500, detail=str(e))
+    
+    elif request.round == 2:
+        try:
+            # Verify secret
+            if not verify_secret(request.email, request.secret):
+                raise HTTPException(status_code=401, detail="Invalid secret")
+
+            # Check if round 1 exists
+            round1_task_id = f"{request.task}-1"
+            if round1_task_id not in task_store:
+                raise HTTPException(status_code=404, detail="Original task not found")
+
+            # Generate task ID
+            task_id = f"{request.task}-{request.round}"
+
+            # Immediately store task as processing
+            task_store[task_id] = {
+                "request": request.dict(),
+                "status": "processing",
+                "created_at": time.time(),
+                "last_updated": time.time()
+            }
+
+            logger.info(f"🔧 Starting background processing for revision: {task_id}")
+
+            # Process in background
+            background_tasks.add_task(process_revision_request, request, task_id)
+
+            # IMMEDIATE 200 RESPONSE
+            return JSONResponse(
+                status_code=200,
+                content={
+                    "status": "accepted", 
+                    "task_id": task_id,
+                    "message": "Revision request accepted and processing in background"
+                }
+            )
+
+        except Exception as e:
+            logger.error(f"Revision error: {str(e)}")
+            raise HTTPException(status_code=500, detail=str(e))
 
 async def process_build_request(request: BuildRequest, task_id: str):
     """Background process for build request - completes full workflow"""
