@@ -1,0 +1,15 @@
+services:
+  llm-deployment-app:
+    build: .
+    ports:
+      - "7860:7860"
+    environment:
+      - AIPIPE_API_KEY=${AIPIPE_KEY}
+      - GITHUB_TOKEN=${GITHUB_PAT}
+      - SECRET_KEY=${SECRET_KEY}
+      - EVALUATION_BASE_URL=${EVALUATION_BASE_URL}
+    volumes:
+      - ./app:/app/app:ro
+      - ./templates:/app/templates:ro
+      - ./static:/app/static:ro
+    restart: unless-stopped
