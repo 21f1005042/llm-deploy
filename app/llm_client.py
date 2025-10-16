@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 
 class LLMClient:
     def __init__(self):
-        self.api_key = os.environ.get('AIPIPE_API_KEY')
+        self.api_key = os.environ.get('AIPIPE_KEY')
         self.api_url = "https://aipipe.org/openrouter/v1/chat/completions"
         
         if not self.api_key:
