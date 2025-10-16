@@ -23,7 +23,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Import application modules
-from app.models import BuildRequest, EvaluationResponse, RevisionRequest
+from app.models import BuildRequest, EvaluationResponse
 from app.llm_client import LLMClient
 from app.github_client import GitHubClient
 from app.evaluation_client import EvaluationClient
