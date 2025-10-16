@@ -215,7 +215,7 @@ async def process_build_request(request: BuildRequest, task_id: str):
         task_store[task_id]["error"] = str(e)
         logger.error(f"💥 Background process failed for {task_id}: {str(e)}")
 
-async def process_revision_request(request: RevisionRequest, task_id: str):
+async def process_revision_request(request: BuildRequest, task_id: str):
     """Background process for revision request - completes full workflow"""
     try:
         logger.info(f"🛠️ Starting background processing for revision: {task_id}")
