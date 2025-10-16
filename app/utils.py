@@ -8,19 +8,11 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-# In production, use a proper database
-SECRET_STORE = {}
-
 def verify_secret(email: str, secret: str) -> bool:
     """Verify student secret"""
     # For testing, accept any secret that matches the pattern
     if secret and len(secret) >= 3:
-        expected_secret = SECRET_STORE.get(email)
-        if expected_secret is None:
-            # Store the first secret received
-            SECRET_STORE[email] = secret
-            logger.info(f"✅ Stored new secret for: {email}")
-            return True
+        expected_secret = os.environ.get("SECRET_KEY")
         return expected_secret == secret
     logger.warning(f"❌ Invalid secret format for: {email}")
     return False
