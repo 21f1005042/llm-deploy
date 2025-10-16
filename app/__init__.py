@@ -7,7 +7,7 @@ __version__ = "1.0.0"
 __author__ = "LLM Code Deployment Team"
 __description__ = "Automated web application deployment using AI"
 
-from main import app
+from app.main import app
 from models import BuildRequest, RevisionRequest, EvaluationResponse
 
 __all__ = ['app', 'BuildRequest', 'RevisionRequest', 'EvaluationResponse']
