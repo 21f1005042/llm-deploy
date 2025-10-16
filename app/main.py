@@ -23,11 +23,11 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Import application modules
-from models import BuildRequest, EvaluationResponse, RevisionRequest
-from llm_client import LLMClient
-from github_client import GitHubClient
-from evaluation_client import EvaluationClient
-from utils import verify_secret, save_attachments
+from app.models import BuildRequest, EvaluationResponse, RevisionRequest
+from app.llm_client import LLMClient
+from app.github_client import GitHubClient
+from app.evaluation_client import EvaluationClient
+from app.utils import verify_secret, save_attachments
 
 # Initialize FastAPI app
 app = FastAPI(
